@@ -1,0 +1,1625 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F8A8A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="搶救學分大作戰" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>搶救學分大作戰｜讀書計時 × 早八跑酷 × 揪團排行</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root {
+      --bg-cream: #FDF8F0;
+      --bg-outer: #EFE9DD;
+      --dot-color: rgba(31, 138, 138, 0.14);
+      --teal: #1F8A8A;
+      --teal-dark: #166A6A;
+      --teal-soft: #E6F4F4;
+      --orange: #F28C38;
+      --orange-dark: #D9721F;
+      --orange-soft: #FFF3E8;
+      --amber: #F0A830;
+      --rose: #E05263;
+      --ink: #2B3A42;
+      --ink-muted: #64748B;
+      --card-bg: #FFFFFF;
+      --border-soft: #E5DDD0;
+      --shadow-card: 0 4px 14px rgba(43, 58, 66, 0.08), 0 1px 3px rgba(43, 58, 66, 0.05);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: clip;
+      background-color: var(--bg-outer);
+      background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: 'Noto Sans TC', 'Nunito', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    h1, h2, h3, h4, p, ul, li { margin: 0; overflow-wrap: anywhere; }
+    svg { display: block; max-width: 100%; height: auto; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .dot-paper {
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+    }
+
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      overflow-x: clip;
+      background-color: var(--bg-cream);
+      box-shadow: 0 20px 50px rgba(43, 58, 66, 0.16);
+    }
+
+    @media (max-width: 480px) {
+      .app-header {
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+        gap: 6px;
+      }
+      .main-scroll {
+        padding: 10px 10px calc(14px + env(safe-area-inset-bottom, 0px));
+        gap: 10px;
+      }
+      .journal-card {
+        padding: 12px;
+        border-radius: 18px;
+      }
+      .bottom-nav {
+        gap: 4px;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      }
+      .game-canvas-wrap {
+        min-height: 280px;
+        max-height: 56dvh;
+      }
+    }
+
+    @media (min-width: 640px) and (max-width: 768px) {
+      #app-shell {
+        max-width: min(640px, calc(100vw - 28px));
+        height: min(94dvh, 900px);
+        border-radius: 28px;
+        border: 3px solid var(--ink);
+      }
+      .game-canvas-wrap {
+        min-height: 350px;
+        max-height: 62dvh;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #app-shell {
+        max-width: min(860px, calc(100vw - 48px));
+        height: min(92dvh, 920px);
+        border-radius: 32px;
+        border: 3px solid var(--ink);
+        box-shadow: 0 18px 42px rgba(43, 58, 66, 0.2), 0 6px 0 var(--ink);
+      }
+      .game-canvas-wrap {
+        min-height: 400px;
+        max-height: 66dvh;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #app-shell {
+        max-width: min(820px, calc(100vw - 48px));
+        height: min(92dvh, 920px);
+        border-radius: 32px;
+        border: 3px solid var(--ink);
+        box-shadow: 0 18px 42px rgba(43, 58, 66, 0.2), 0 6px 0 var(--ink);
+      }
+    }
+
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(12px, 3vw, 20px) 10px;
+      background: rgba(253, 248, 240, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border-soft);
+      z-index: 20;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 2vw, 12px);
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .brand-logo {
+      object-fit: cover;
+      border-radius: 12px;
+      width: clamp(36px, 8vw, 46px);
+      height: clamp(36px, 8vw, 46px);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(14px, 3.6vw, 18px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: clamp(10px, 2.6vw, 12px);
+      font-weight: 700;
+      color: var(--teal-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 10px;
+      min-height: 36px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      font-size: clamp(11px, 2.8vw, 12px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--ink);
+      white-space: nowrap;
+    }
+
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+
+    .main-scroll {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: clip;
+      padding: clamp(12px, 3vw, 18px) clamp(12px, 3.2vw, 22px) calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2.5vw, 16px);
+    }
+
+    .journal-card {
+      background: var(--card-bg);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 4px 0 rgba(43, 58, 66, 0.14), var(--shadow-card);
+      padding: clamp(14px, 3.5vw, 20px);
+      min-width: 0;
+    }
+
+    .journal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(13px, 3.2vw, 14px);
+      min-height: 42px;
+      cursor: pointer;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 var(--ink);
+      padding: 10px 14px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .journal-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-light { background: #fff; color: var(--ink); }
+    .btn-rose { background: #FFF1F2; color: var(--rose); border-color: var(--rose); box-shadow: 0 3px 0 var(--rose); }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .field-label { font-size: 12px; font-weight: 800; color: var(--ink-muted); }
+
+    input, select {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      width: 100%;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--teal); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(8px, 2vw, 12px);
+    }
+
+    @media (max-width: 379px) {
+      .stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .stat-val { font-size: clamp(17px, 4.5vw, 22px); font-weight: 900; color: var(--teal-dark); line-height: 1.2; }
+    .stat-lbl { font-size: clamp(10px, 2.6vw, 12px); font-weight: 700; color: var(--ink-muted); margin-top: 2px; }
+      border: 1.5px solid var(--ink);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--amber));
+      transition: width 0.25s ease;
+    }
+
+    .timer-readout {
+      font-size: clamp(40px, 11vw, 56px);
+      font-weight: 900;
+      text-align: center;
+      color: var(--ink);
+      letter-spacing: 2px;
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bottom-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(6px, 2vw, 10px);
+      padding: 8px clamp(10px, 3vw, 18px) calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 2px solid var(--border-soft);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 6px;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: clamp(11px, 3vw, 13px);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .nav-btn {
+        flex-direction: row;
+        gap: 6px;
+      }
+    }
+
+    .nav-btn.active {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border-color: var(--teal);
+    }
+
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-cream);
+      overflow-y: auto;
+      overflow-x: clip;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: min(420px, 100%);
+      margin: auto;
+      padding: clamp(18px, 4.5vw, 26px) clamp(16px, 4vw, 22px);
+    }
+
+    .auth-logo { width: clamp(68px, 20vw, 92px); height: clamp(68px, 20vw, 92px); margin: 0 auto 8px; }
+
+    .game-hud {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+      background: #fff;
+      border-bottom: 2px solid var(--ink);
+      z-index: 10;
+    }
+
+    .game-hud-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: clamp(12px, 3.2vw, 14px);
+      font-weight: 900;
+      min-width: 0;
+    }
+
+    .game-canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 300px;
+      aspect-ratio: 4 / 3;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    @media (max-width: 639px) {
+      .game-canvas-wrap {
+        aspect-ratio: 9 / 11;
+        min-height: 320px;
+      }
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .game-canvas-wrap {
+        aspect-ratio: 16 / 11;
+        min-height: 360px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .game-canvas-wrap {
+        aspect-ratio: 16 / 9;
+        min-height: 400px;
+      }
+    }
+
+    .game-controls-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: #fff;
+      border-top: 2px solid var(--border-soft);
+    }
+
+    @media (min-width: 1024px) and (pointer: fine) {
+      .game-controls-bar:not(.force-touch) {
+        display: none;
+      }
+    }
+
+    .game-controls-bar {
+      flex-shrink: 0;
+      display: flex;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 2px solid var(--border-soft);
+    }
+
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(43, 58, 66, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 340px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 6px 0 var(--ink);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @keyframes rushPulse {
+      0%, 100% { box-shadow: inset 0 0 0 4px rgba(242, 140, 56, 0.35); }
+      50% { box-shadow: inset 0 0 0 10px rgba(224, 82, 99, 0.72); }
+    }
+    .rush-alert { animation: rushPulse 0.7s infinite ease-in-out; }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="dot-paper">
+    <!-- 頂部工具列 -->
+    <header class="app-header">
+      <div class="brand-row">
+        <img class="brand-logo" src="icon-192.png" alt="搶救學分大作戰 Logo" />
+        <div style="min-width:0;">
+          <div class="brand-title">搶救學分大作戰</div>
+          <div id="user-summary" class="brand-sub">尚未登入</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="mute-btn" class="icon-btn" type="button" aria-label="切換音效">🔊 音效</button>
+        <button id="logout-btn" class="icon-btn hidden" type="button">登出</button>
+      </div>
+    </header>
+
+    <!-- 主內容捲動區 -->
+    <main class="main-scroll">
+      <!-- 分頁 1：讀書 -->
+      <section id="tab-study" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="journal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:clamp(16px, 4vw, 19px);font-weight:900;">📚 專注計時器</h2>
+              <p id="login-meta" style="font-size:12px;color:var(--ink-muted);font-weight:700;margin-top:2px;">登入紀錄載入中...</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="mode-pomo" class="icon-btn" type="button" style="background:var(--teal-soft);border-color:var(--teal);">番茄鐘 25/5</button>
+              <button id="mode-free" class="icon-btn" type="button">自由計時</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:8px;margin-top:12px;">
+            <select id="subject-select"></select>
+            <button id="add-subject-btn" class="journal-btn btn-light" type="button">＋ 科目</button>
+          </div>
+
+          <div id="timer-readout" class="timer-readout">25:00</div>
+          <div id="timer-phase" style="text-align:center;font-size:12px;font-weight:800;color:var(--teal-dark);margin-bottom:10px;">專注時段</div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(96px, 1fr));gap:8px;">
+            <button id="timer-start-btn" class="journal-btn btn-teal" type="button">▶ 開始</button>
+            <button id="timer-pause-btn" class="journal-btn btn-light" type="button">⏸ 暫停</button>
+            <button id="timer-save-btn" class="journal-btn btn-orange" type="button">💾 結算紀錄</button>
+          </div>
+        </div>
+
+        <div class="journal-card">
+          <h2 style="font-size:clamp(17px, 4.2vw, 20px);font-weight:900;">🎮 期末紓壓小遊戲</h2>
+          <p style="font-size:13px;color:var(--ink-muted);font-weight:700;margin-top:4px;">讀書累了就到下方「遊戲」挑戰早八跑酷或打地鼠，替搶救學分補充一點動力！</p>
+          <button class="journal-btn btn-orange" type="button" data-tab="games" style="width:100%;margin-top:12px;" onclick="document.querySelector('.nav-btn[data-tab=games]').click()">前往遊戲</button>
+        </div>
+      </section>
+
+      <!-- 分頁 2：遊戲 -->
+      <section id="tab-games" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="journal-card">
+          <h2 style="font-size:clamp(17px, 4.2vw, 20px);font-weight:900;">🎮 期末紓壓小遊戲</h2>
+          <p style="font-size:13px;color:var(--ink-muted);font-weight:700;margin-top:4px;">搶救學分大作戰！利用零碎時間挑戰遊戲，最高分會同步到讀書揪團排行榜。</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;">
+          <div class="journal-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div style="min-width:0;">
+                <h3 style="font-size:16px;font-weight:900;">🏃 早八跑酷大作戰</h3>
+                <p style="font-size:12px;color:var(--ink-muted);font-weight:700;margin-top:4px;">衝向教室別遲到！二段跳躍、滑行閃避課桌與點名危機，撿起冰美式補充精神。</p>
+              </div>
+              <span id="best-morning-badge" style="background:var(--orange-soft);color:var(--orange-dark);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap;">最高 0</span>
+            </div>
+            <button id="play-morning-btn" class="journal-btn btn-orange" type="button" style="width:100%;margin-top:12px;">開始早八跑酷</button>
+          </div>
+          <div class="journal-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div style="min-width:0;">
+                <h3 style="font-size:16px;font-weight:900;">🔨 期末打地鼠</h3>
+                <p style="font-size:12px;color:var(--ink-muted);font-weight:700;margin-top:4px;">抓緊時間敲掉翹課、當機與拖延地鼠！看到歐趴、筆記等好物就加分，別打錯目標。</p>
+              </div>
+              <span id="best-exam-badge" style="background:var(--teal-soft);color:var(--teal-dark);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap;">最高 0</span>
+            </div>
+            <button id="play-whack-btn" class="journal-btn btn-teal" type="button" style="width:100%;margin-top:12px;">開始打地鼠</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁 3：揪團 -->
+      <section id="tab-rooms" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="journal-card">
+          <h2 style="font-size:clamp(16px, 4vw, 19px);font-weight:900;">🤝 讀書揪團房間</h2>
+          <p style="font-size:12px;color:var(--ink-muted);font-weight:700;margin-top:4px;">建立房間取得邀請碼與連結，或輸入邀請碼加入同學一起拚學分。</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:8px;margin-top:12px;">
+            <button id="create-room-btn" class="journal-btn btn-teal" type="button">＋ 建立房間</button>
+            <div style="display:flex;gap:6px;min-width:0;">
+              <input id="join-code-input" type="text" maxlength="8" placeholder="邀請碼" style="text-transform:uppercase;min-width:0;" />
+              <button id="join-room-btn" class="journal-btn btn-orange" type="button" style="white-space:nowrap;">加入</button>
+            </div>
+          </div>
+          <div id="room-invite-box" class="hidden" style="margin-top:12px;padding:12px;border-radius:14px;background:var(--bg-cream);border:2px dashed var(--teal);">
+            <div style="font-size:12px;font-weight:800;color:var(--teal-dark);">目前房間：<span id="room-code-label"></span></div>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button id="copy-code-btn" class="icon-btn" type="button">複製邀請碼</button>
+              <button id="copy-link-btn" class="icon-btn" type="button">複製邀請連結</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="journal-card">
+          <h3 style="font-size:15px;font-weight:900;margin-bottom:8px;">👥 房間成員</h3>
+          <div id="room-members" class="log-list"></div>
+        </div>
+
+        <div class="journal-card">
+          <h3 style="font-size:15px;font-weight:900;margin-bottom:8px;">🏆 雙排行榜（讀書時長 × 遊戲最高分）</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+            <div>
+              <div style="font-size:12px;font-weight:900;color:var(--teal-dark);margin-bottom:6px;">📚 讀書時長榜</div>
+              <div id="board-study" class="log-list"></div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:900;color:var(--orange-dark);margin-bottom:6px;">🎮 遊戲最高分榜</div>
+              <div id="board-game" class="log-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav" aria-label="主導覽">
+      <button class="nav-btn active" data-tab="study" type="button"><span>📚</span><span>讀書</span></button>
+      <button class="nav-btn" data-tab="games" type="button"><span>🎮</span><span>遊戲</span></button>
+      <button class="nav-btn" data-tab="rooms" type="button"><span>🤝</span><span>揪團</span></button>
+    </nav>
+
+    <!-- 登入遮罩 -->
+    <section id="auth-modal" class="overlay-layer dot-paper" style="z-index:50;padding:18px;">
+      <div class="journal-card auth-card">
+        <img class="auth-logo" src="icon-192.png" alt="搶救學分大作戰 Logo" />
+        <h1 style="font-size:22px;font-weight:900;text-align:center;">搶救學分大作戰</h1>
+        <p style="font-size:12px;color:var(--ink-muted);font-weight:700;text-align:center;margin-top:4px;margin-bottom:14px;">
+          登入後自動記錄連續登入天數、讀書時長與遊戲戰績
+        </p>
+        <div class="field-group">
+          <label class="field-label" for="auth-nickname">暱稱</label>
+          <input id="auth-nickname" type="text" placeholder="例如：歐趴小尖兵" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="auth-email">Email（本機／展示模式亦可直接進入）</label>
+          <input id="auth-email" type="email" placeholder="student@campus.edu.tw" />
+        </div>
+        <button id="auth-submit-btn" class="journal-btn btn-teal" type="button" style="width:100%;margin-top:4px;">登入並記錄資訊</button>
+        <button id="auth-demo-btn" class="journal-btn btn-light" type="button" style="width:100%;margin-top:8px;">訪客一鍵進入</button>
+      </div>
+    </section>
+
+    <!-- 遊戲全螢幕覆蓋層 -->
+    <section id="game-overlay" class="overlay-layer hidden" style="overflow:hidden;">
+      <div class="game-hud">
+        <div class="game-hud-stats">
+          <span id="game-title-hud">🎮 遊戲</span>
+          <span>分數 <strong id="game-score-hud">0</strong></span>
+          <span id="game-sub-hud">時間 40s</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="game-pause-btn" class="icon-btn" type="button">暫停</button>
+          <button id="game-exit-btn" class="journal-btn btn-rose" type="button">✕ 退出</button>
+        </div>
+      </div>
+      <div class="game-canvas-wrap">
+        <canvas id="game-canvas"></canvas>
+      </div>
+      <div id="parkour-controls" class="game-controls-bar hidden">
+        <button id="parkour-jump-btn" class="journal-btn btn-teal" type="button" style="flex:1;">⬆ 二段跳躍</button>
+        <button id="parkour-slide-btn" class="journal-btn btn-orange" type="button" style="flex:1;">⬇ 滑行閃避</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 退出確認 Modal -->
+  <div id="confirm-modal" class="confirm-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="confirm-box">
+      <h3 style="font-size:17px;font-weight:900;">確定要退出遊戲嗎？</h3>
+      <p style="font-size:13px;color:var(--ink-muted);font-weight:700;margin-top:6px;">目前這局進度會結算並嘗試同步最高分。</p>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button id="confirm-cancel-btn" class="journal-btn btn-light" type="button" style="flex:1;">繼續玩</button>
+        <button id="confirm-ok-btn" class="journal-btn btn-rose" type="button" style="flex:1;">確定退出</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'credit_rescue_state_v1';
+      const $ = (id) => document.getElementById(id);
+
+      // 動態注入 Apple / Android 主畫面 PWA Manifest
+      (() => {
+        const logoSvg = "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23FDF8F0'/%3E%3Cpath d='M60 10 L104 26 V59 C104 85 84 102 60 111 C36 102 16 85 16 59 V26 Z' fill='%23fef3dc' stroke='%232e6f68' stroke-width='5'/%3E%3Cpath d='M60 17 L97 31 V58 C97 80 79 95 60 103 C41 95 23 80 23 58 V31 Z' fill='%234ea398'/%3E%3Ccircle cx='60' cy='62' r='21' fill='%23ffe5d0' stroke='%23334155' stroke-width='3'/%3E%3Cpath d='M36 46 L60 34 L84 46 L60 56 Z' fill='%23334155'/%3E%3Ccircle cx='52' cy='62' r='3' fill='%23334155'/%3E%3Ccircle cx='68' cy='62' r='3' fill='%23334155'/%3E%3Cpath d='M54 71 Q60 76 66 71' fill='none' stroke='%23e76f51' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='86' cy='46' r='8' fill='%23f0a830' stroke='%23334155' stroke-width='2.5'/%3E%3C/svg%3E";
+        const iconUri = `data:image/svg+xml,${logoSvg}`;
+        const manifest = {
+          name: '搶救學分大作戰',
+          short_name: '搶救學分',
+          display: 'standalone',
+          background_color: '#FDF8F0',
+          theme_color: '#1F8A8A',
+          icons: [
+            { src: iconUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      })();
+
+      const defaultState = {
+        user: null, // { nickname, email, loginCount, streak, lastLoginDate }
+        subjects: ['微積分', '資料結構', '英文寫作', '通識'],
+        dailyGoalMin: 120,
+        logs: [], // { id, subject, minutes, date, ts }
+        bestExam: 0,
+        bestMorning: 0,
+        roomCode: null,
+        rooms: {}
+      };
+
+      let appState = loadState();
+      let muted = false;
+      let audioCtx = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      // Web Audio API 音效
+      const sfx = {
+        tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+          if (muted) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = type;
+            o.frequency.value = freq;
+            g.gain.setValueAtTime(vol, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch {}
+        },
+        good() { this.tone(660, 0.1, 'triangle'); setTimeout(() => this.tone(880, 0.12, 'sine'), 60); },
+        bad() { this.tone(210, 0.18, 'sawtooth'); },
+        jump() { this.tone(420, 0.09, 'sine'); setTimeout(() => this.tone(620, 0.1, 'sine'), 45); },
+        alarm() { this.tone(920, 0.12, 'square', 0.08); setTimeout(() => this.tone(740, 0.14, 'square', 0.08), 110); }
+      };
+
+      function todayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      // 登入與紀錄
+      function loginUser(nickname, email) {
+        const cleanNick = (nickname || '歐趴小尖兵').trim();
+        const today = todayStr();
+        const prev = appState.user || { loginCount: 0, streak: 0, lastLoginDate: null };
+        let streak = prev.streak || 1;
+        if (prev.lastLoginDate && prev.lastLoginDate !== today) {
+          const diffDays = Math.round((new Date(today) - new Date(prev.lastLoginDate)) / 86400000);
+          streak = diffDays === 1 ? streak + 1 : 1;
+        }
+        appState.user = {
+          nickname: cleanNick,
+          email: (email || 'guest@campus.local').trim(),
+          loginCount: (prev.loginCount || 0) + 1,
+          streak,
+          lastLoginDate: today
+        };
+        ensureDefaultRoom();
+        syncUserToRoom();
+        saveState();
+        $('auth-modal').classList.add('hidden');
+        $('logout-btn').classList.remove('hidden');
+        renderAll();
+        showToast(`歡迎回來，${cleanNick}！`);
+      }
+
+      function ensureDefaultRoom() {
+        if (!appState.roomCode) appState.roomCode = 'ALLPASS';
+        if (!appState.rooms[appState.roomCode]) {
+          appState.rooms[appState.roomCode] = {
+            members: [
+              { id: 'bot-lin', nickname: '學霸阿琳', studyMin: 340, bestScore: 620 },
+              { id: 'bot-chen', nickname: '早八戰士陳', studyMin: 210, bestScore: 490 }
+            ]
+          };
+        }
+      }
+
+      function syncUserToRoom() {
+        if (!appState.user || !appState.roomCode) return;
+        ensureDefaultRoom();
+        const studyMin = appState.logs.reduce((s, l) => s + l.minutes, 0);
+        const bestScore = Math.max(appState.bestExam, appState.bestMorning);
+        const room = appState.rooms[appState.roomCode];
+        const idx = room.members.findIndex((m) => m.id === 'me');
+        const entry = { id: 'me', nickname: appState.user.nickname, studyMin, bestScore };
+        if (idx >= 0) room.members[idx] = entry; else room.members.push(entry);
+      }
+
+      // 讀書計時器狀態
+      let timerMode = 'pomo'; // 'pomo' | 'free'
+      let pomoPhase = 'focus'; // 'focus' | 'break'
+      let secElapsed = 0;
+      let secRemaining = 25 * 60;
+      let timerRunning = false;
+      let timerInterval = null;
+
+      function formatSec(s) {
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        if (timerMode === 'pomo') {
+          $('timer-readout').textContent = formatSec(secRemaining);
+          $('timer-phase').textContent = pomoPhase === 'focus' ? '番茄專注中（25分）' : '短休息中（5分）';
+        } else {
+          $('timer-readout').textContent = formatSec(secElapsed);
+          $('timer-phase').textContent = '自由計時模式';
+        }
+      }
+
+      function startTimer() {
+        if (timerRunning) return;
+        timerRunning = true;
+        sfx.good();
+        timerInterval = setInterval(() => {
+          if (timerMode === 'pomo') {
+            if (secRemaining > 0) {
+              secRemaining--;
+              secElapsed++;
+            } else {
+              sfx.alarm();
+              if (pomoPhase === 'focus') {
+                addStudyLog(25);
+                pomoPhase = 'break';
+                secRemaining = 5 * 60;
+                showToast('完成 25 分鐘番茄鐘！休息 5 分鐘');
+              } else {
+                pomoPhase = 'focus';
+                secRemaining = 25 * 60;
+                showToast('休息結束，繼續搶救學分！');
+              }
+            }
+          } else {
+            secElapsed++;
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        timerRunning = false;
+        clearInterval(timerInterval);
+      }
+
+      function addStudyLog(mins) {
+        const minutes = Math.max(1, Math.round(mins));
+        const subject = $('subject-select').value || '微積分';
+        appState.logs.unshift({
+          id: Date.now().toString(36),
+          subject,
+          minutes,
+          date: todayStr(),
+          ts: Date.now()
+        });
+        syncUserToRoom();
+        saveState();
+        renderStudy();
+        renderRooms();
+      }
+
+      // 分頁切換
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          $('tab-study').classList.toggle('hidden', tab !== 'study');
+          $('tab-games').classList.toggle('hidden', tab !== 'games');
+          $('tab-rooms').classList.toggle('hidden', tab !== 'rooms');
+        });
+      });
+
+      // 渲染函式
+      function renderStudy() {
+        const today = todayStr();
+        const todayMin = appState.logs.filter((l) => l.date === today).reduce((s, l) => s + l.minutes, 0);
+        const weekAgo = Date.now() - 7 * 86400000;
+        const weekMin = appState.logs.filter((l) => l.ts >= weekAgo).reduce((s, l) => s + l.minutes, 0);
+        const goal = appState.dailyGoalMin || 120;
+
+        const goalInput = $('goal-input');
+        if (goalInput) goalInput.value = goal;
+        const goalText = $('goal-text');
+        if (goalText) goalText.textContent = `${todayMin} / ${goal} 分鐘`;
+        const goalBar = $('goal-bar');
+        if (goalBar) goalBar.style.width = `${Math.min(100, (todayMin / goal) * 100)}%`;
+        const statToday = $('stat-today');
+        if (statToday) statToday.textContent = `${todayMin}m`;
+        const statWeek = $('stat-week');
+        if (statWeek) statWeek.textContent = `${weekMin}m`;
+        const statStreak = $('stat-streak');
+        if (statStreak) statStreak.textContent = `${appState.user?.streak || 1}天`;
+
+        const subjectSelect = $('subject-select');
+        if (subjectSelect) {
+          subjectSelect.innerHTML = appState.subjects
+            .map((s) => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        const studyLogs = $('study-logs');
+        if (studyLogs) {
+          studyLogs.innerHTML = appState.logs.length
+            ? appState.logs.slice(0, 12).map((l) => `
+                <div class="log-item">
+                  <span>📖 ${l.subject}</span>
+                  <span style="color:var(--teal-dark);">+${l.minutes} 分鐘 · ${l.date}</span>
+                </div>`).join('')
+            : '<div class="log-item" style="color:var(--ink-muted);">尚無讀書紀錄，開始計時吧！</div>';
+        }
+      }
+
+      function renderRooms() {
+        const code = appState.roomCode || 'ALLPASS';
+        const room = appState.rooms[code] || { members: [] };
+        const inviteBox = $('room-invite-box');
+        if (inviteBox) inviteBox.classList.remove('hidden');
+        const codeLabel = $('room-code-label');
+        if (codeLabel) codeLabel.textContent = code;
+
+        const membersEl = $('room-members');
+        if (membersEl) {
+          membersEl.innerHTML = room.members.length
+            ? room.members.map((m) => `
+                <div class="log-item">
+                  <span>👤 ${m.nickname}</span>
+                  <span style="color:var(--ink-muted);">${m.studyMin || 0}m · 最高 ${m.bestScore || 0}</span>
+                </div>`).join('')
+            : '<div class="log-item" style="color:var(--ink-muted);">尚無成員</div>';
+        }
+
+        const studyBoard = $('board-study');
+        if (studyBoard) {
+          const byStudy = [...room.members].sort((a, b) => (b.studyMin || 0) - (a.studyMin || 0));
+          studyBoard.innerHTML = byStudy.map((m, i) => `
+            <div class="log-item">
+              <span>#${i + 1} ${m.nickname}</span>
+              <span style="color:var(--teal-dark);">${m.studyMin || 0} 分</span>
+            </div>`).join('');
+        }
+
+        const gameBoard = $('board-game');
+        if (gameBoard) {
+          const byScore = [...room.members].sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0));
+          gameBoard.innerHTML = byScore.map((m, i) => `
+            <div class="log-item">
+              <span>#${i + 1} ${m.nickname}</span>
+              <span style="color:var(--orange-dark);">${m.bestScore || 0} 分</span>
+            </div>`).join('');
+        }
+      }
+
+      function renderAll() {
+        const summary = $('user-summary');
+        if (summary && appState.user) {
+          summary.textContent = `${appState.user.nickname} · 連續 ${appState.user.streak || 1} 天`;
+        }
+        const meta = $('login-meta');
+        if (meta && appState.user) {
+          meta.textContent = `累計登入 ${appState.user.loginCount || 1} 次 · 上次登入 ${appState.user.lastLoginDate || todayStr()}`;
+        }
+        const examBadge = $('best-exam-badge');
+        if (examBadge) examBadge.textContent = `最高 ${appState.bestExam || 0}`;
+        const morningBadge = $('best-morning-badge');
+        if (morningBadge) morningBadge.textContent = `最高 ${appState.bestMorning || 0}`;
+
+        updateTimerUI();
+        renderStudy();
+        renderRooms();
+      }
+
+      const gCanvas = $('game-canvas');
+      const gCtx = gCanvas.getContext('2d');
+      let gameRafId = null;
+      let pendingExit = false;
+
+      const gState = {
+        mode: 'exam',
+        active: false,
+        paused: false,
+        score: 0,
+        hp: 3,
+        timeLeft: 40,
+        spawnTimer: 0,
+        bgScroll: 0,
+        distance: 0,
+        runSpeed: 300,
+        coffeeTimer: 0,
+        combo: 0,
+        items: [],
+        obstacles: [],
+        popups: [],
+        lastTs: 0,
+        w: 360,
+        h: 360,
+        groundY: 290,
+        keys: { l: false, r: false },
+        pointerDir: 0,
+        dragX: null,
+        touchStartY: null,
+        player: { x: 180, y: 290, r: 24 },
+        runner: { x: 76, y: 290, vy: 0, jumpsLeft: 2, sliding: false, slideTimer: 0, invuln: 0, runFrame: 0 }
+      };
+
+      function stopGameLoop() {
+        if (gameRafId !== null) {
+          cancelAnimationFrame(gameRafId);
+          gameRafId = null;
+        }
+      }
+
+      function resizeGameCanvas() {
+        const wrap = gCanvas.parentElement;
+        if (!wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width || 360));
+        const h = Math.max(240, Math.floor(rect.height || 360));
+        const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+        if (gCanvas.width !== Math.floor(w * dpr) || gCanvas.height !== Math.floor(h * dpr)) {
+          gCanvas.width = Math.floor(w * dpr);
+          gCanvas.height = Math.floor(h * dpr);
+        }
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gState.w = w;
+        gState.h = h;
+        gState.groundY = Math.max(160, h - 54);
+        gState.player.y = gState.groundY;
+      }
+
+      function startGame(mode) {
+        stopGameLoop();
+        gState.mode = mode;
+        gState.active = true;
+        gState.paused = false;
+        gState.score = 0;
+        gState.hp = 3;
+        gState.timeLeft = 40;
+        gState.spawnTimer = 0.4;
+        gState.bgScroll = 0;
+        gState.distance = 0;
+        gState.runSpeed = 300;
+        gState.coffeeTimer = 0;
+        gState.combo = 0;
+        gState.items = [];
+        gState.obstacles = [];
+        gState.popups = [];
+        whackTargets = []; whackSpawn = 0.35;
+        gState.lastTs = performance.now();
+
+        $('game-overlay').classList.remove('hidden');
+        $('game-overlay').classList.remove('rush-alert');
+        $('parkour-controls').classList.toggle('hidden', mode !== 'morning');
+        $('game-title-hud').textContent = mode === 'morning' ? '🏃 早八跑酷大作戰' : '🔨 期末打地鼠';
+
+        resizeGameCanvas();
+        gState.player.x = gState.w / 2;
+        gState.runner.y = gState.groundY;
+        gState.runner.vy = 0;
+        gState.runner.jumpsLeft = 2;
+        gState.runner.sliding = false;
+        gState.runner.invuln = 0;
+
+        updateGameHUD();
+        gameRafId = requestAnimationFrame(gameLoop);
+      }
+
+      function runnerJump() {
+        const r = gState.runner;
+        if (!gState.active || gState.paused || gState.mode !== 'morning') return;
+        if (r.jumpsLeft > 0) {
+          r.vy = r.jumpsLeft === 2 ? -560 : -490;
+          r.jumpsLeft--;
+          r.sliding = false;
+          sfx.jump();
+        }
+      }
+
+      function runnerSlide() {
+        const r = gState.runner;
+        if (!gState.active || gState.paused || gState.mode !== 'morning') return;
+        r.sliding = true;
+        r.slideTimer = 0.55;
+        sfx.tone(300, 0.08, 'triangle');
+      }
+
+      function spawnExamItem() {
+        const pool = [
+          { emoji: '📘', pts: 20, hp: 0, good: true },
+          { emoji: '📝', pts: 25, hp: 0, good: true },
+          { emoji: '🍬', pts: 35, hp: 1, good: true },
+          { emoji: '❌', pts: -15, hp: -1, good: false },
+          { emoji: '💤', pts: 0, hp: -1, good: false }
+        ];
+        const t = pool[Math.floor(Math.random() * pool.length)];
+        gState.items.push({
+          ...t,
+          x: 28 + Math.random() * (gState.w - 56),
+          y: -26,
+          vy: 190 + Math.random() * 120
+        });
+      }
+
+      function spawnRunnerEntity() {
+        const gy = gState.groundY;
+        const x = gState.w + 30;
+        const roll = Math.random();
+        if (roll < 0.22) {
+          gState.obstacles.push({ kind: 'collect', type: 'coffee', emoji: '☕', label: '冰美式', x, y: gy - 78, w: 34, h: 34 });
+        } else if (roll < 0.36) {
+          gState.obstacles.push({ kind: 'collect', type: 'sheet', emoji: '📋', label: '點名單', x, y: gy - 42, w: 34, h: 34 });
+        } else if (roll < 0.58) {
+          gState.obstacles.push({ kind: 'aerial', type: 'banner', label: '點名截止!', x, y: gy - 68, w: 72, h: 28, alarm: true });
+        } else {
+          const types = [
+            { type: 'desk', emoji: '🪑', label: '課桌椅', w: 34, h: 34, alarm: false },
+            { type: 'puddle', emoji: '💧', label: '水窪', w: 38, h: 24, alarm: false },
+            { type: 'clock', emoji: '⏰', label: '鬧鐘', w: 34, h: 34, alarm: true }
+          ];
+          const t = types[Math.floor(Math.random() * types.length)];
+          gState.obstacles.push({ kind: 'ground', ...t, x, y: gy - t.h });
+        }
+      }
+
+      function updateAndDrawExam(dt) {
+        const p = gState.player;
+        if (!gState.paused) {
+          gState.timeLeft -= dt;
+          if (gState.timeLeft <= 10) $('game-overlay').classList.add('rush-alert');
+          if (gState.timeLeft <= 0) { finishGame(); return; }
+
+          let dir = 0;
+          if (gState.keys.l || gState.pointerDir < 0) dir -= 1;
+          if (gState.keys.r || gState.pointerDir > 0) dir += 1;
+          if (dir !== 0) p.x += dir * 360 * dt;
+          else if (gState.dragX !== null) p.x += (gState.dragX - p.x) * 14 * dt;
+          p.x = Math.min(Math.max(p.x, 30), gState.w - 30);
+
+          gState.spawnTimer -= dt;
+          if (gState.spawnTimer <= 0) { spawnExamItem(); gState.spawnTimer = 0.52; }
+
+          for (let i = gState.items.length - 1; i >= 0; i--) {
+            const it = gState.items[i];
+            it.y += it.vy * dt;
+            if (Math.hypot(it.x - p.x, it.y - p.y) < 42) {
+              gState.score = Math.max(0, gState.score + it.pts);
+              if (it.good) { sfx.good(); gState.popups.push({ x: it.x, y: it.y, text: `+${it.pts}`, color: '#1F8A8A', life: 0.7 }); }
+              else {
+                gState.hp += it.hp; sfx.bad();
+                gState.popups.push({ x: it.x, y: it.y, text: `${it.pts} / -1💚`, color: '#E05263', life: 0.8 });
+                if (gState.hp <= 0) { finishGame(); return; }
+              }
+              gState.items.splice(i, 1);
+              continue;
+            }
+            if (it.y > gState.h + 30) gState.items.splice(i, 1);
+          }
+
+          for (let i = gState.popups.length - 1; i >= 0; i--) {
+            gState.popups[i].y -= 40 * dt; gState.popups[i].life -= dt;
+            if (gState.popups[i].life <= 0) gState.popups.splice(i, 1);
+          }
+          updateGameHUD();
+        }
+
+        gCtx.clearRect(0, 0, gState.w, gState.h);
+        gCtx.fillStyle = '#FDF8F0';
+        gCtx.fillRect(0, 0, gState.w, gState.h);
+
+        gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
+        for (const it of gState.items) {
+          gCtx.fillStyle = it.good ? '#E6F4F4' : '#FFF1F2';
+          gCtx.beginPath(); gCtx.arc(it.x, it.y, 20, 0, Math.PI * 2); gCtx.fill();
+          gCtx.font = '24px sans-serif'; gCtx.fillText(it.emoji, it.x, it.y + 1);
+        }
+
+        gCtx.fillStyle = '#1F8A8A';
+        gCtx.beginPath(); gCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); gCtx.fill();
+        gCtx.font = '28px sans-serif'; gCtx.fillText('🎓', p.x, p.y + 1);
+
+        for (const pop of gState.popups) {
+          gCtx.globalAlpha = Math.max(0, pop.life);
+          gCtx.font = '900 15px sans-serif'; gCtx.fillStyle = pop.color;
+          gCtx.fillText(pop.text, pop.x, pop.y); gCtx.globalAlpha = 1;
+        }
+      }
+
+      function updateAndDrawParkour(dt) {
+        const r = gState.runner;
+        const gy = gState.groundY;
+        const speedMul = gState.coffeeTimer > 0 ? 1.38 : 1.0;
+
+        if (!gState.paused) {
+          gState.runSpeed = Math.min(620, 300 + gState.distance * 0.48);
+          const effSpeed = gState.runSpeed * speedMul;
+          gState.bgScroll += effSpeed * dt;
+          gState.distance += (effSpeed * dt) / 28;
+          gState.score += dt * (gState.coffeeTimer > 0 ? 18 : 10);
+
+          if (gState.coffeeTimer > 0) gState.coffeeTimer = Math.max(0, gState.coffeeTimer - dt);
+          if (r.invuln > 0) r.invuln = Math.max(0, r.invuln - dt);
+          if (r.sliding) { r.slideTimer -= dt; if (r.slideTimer <= 0) r.sliding = false; }
+
+          r.vy += 1580 * dt;
+          r.y += r.vy * dt;
+          if (r.y >= gy) { r.y = gy; r.vy = 0; r.jumpsLeft = 2; }
+          r.runFrame += dt * (effSpeed / 24);
+
+          gState.spawnTimer -= dt;
+          if (gState.spawnTimer <= 0) {
+            spawnRunnerEntity();
+            gState.spawnTimer = Math.max(0.72, 1.32 - gState.distance * 0.001) + Math.random() * 0.4;
+          }
+
+          const pw = 30, ph = r.sliding ? 26 : 52;
+          const px = r.x - pw / 2, py = r.y - ph;
+
+          for (let i = gState.obstacles.length - 1; i >= 0; i--) {
+            const o = gState.obstacles[i];
+            o.x -= effSpeed * dt;
+            const hit = px < o.x + o.w - 6 && px + pw > o.x + 6 && py < o.y + o.h - 4 && py + ph > o.y + 4;
+            if (hit) {
+              if (o.kind === 'collect') {
+                const gain = o.type === 'coffee' ? 35 : 50;
+                gState.score += gain;
+                if (o.type === 'coffee') gState.coffeeTimer = 4.0;
+                sfx.good();
+                gState.popups.push({ x: o.x + 14, y: o.y, text: `+${gain} ${o.label}`, color: '#1F8A8A', life: 0.75 });
+                gState.obstacles.splice(i, 1);
+                continue;
+              } else if (r.invuln <= 0) {
+                gState.hp -= 1; r.invuln = 1.1;
+                if (o.alarm) sfx.alarm(); else sfx.bad();
+                gState.popups.push({ x: r.x, y: py - 10, text: `撞到${o.label}! -1💚`, color: '#E05263', life: 0.85 });
+                gState.obstacles.splice(i, 1);
+                if (gState.hp <= 0) { finishGame(); return; }
+                continue;
+              }
+            }
+            if (o.x + o.w < -40) gState.obstacles.splice(i, 1);
+          }
+
+          for (let i = gState.popups.length - 1; i >= 0; i--) {
+            gState.popups[i].y -= 44 * dt; gState.popups[i].life -= dt;
+            if (gState.popups[i].life <= 0) gState.popups.splice(i, 1);
+          }
+          updateGameHUD();
+        }
+
+        const w = gState.w, h = gState.h;
+        const sky = gCtx.createLinearGradient(0, 0, 0, gy);
+        sky.addColorStop(0, '#C7E5E0'); sky.addColorStop(1, '#FEF6E4');
+        gCtx.fillStyle = sky; gCtx.fillRect(0, 0, w, gy);
+
+        // 朝陽與 8:00 鐘樓視差
+        gCtx.fillStyle = '#F0A830';
+        gCtx.beginPath(); gCtx.arc(w - 64, 58, 24, 0, Math.PI * 2); gCtx.fill();
+        const towerX = ((w + 180) - ((gState.bgScroll * 0.14) % (w + 300)));
+        gCtx.fillStyle = '#E5DCC5'; gCtx.strokeStyle = '#64748B'; gCtx.lineWidth = 2;
+        gCtx.fillRect(towerX, gy - 140, 48, 140); gCtx.strokeRect(towerX, gy - 140, 48, 140);
+        gCtx.fillStyle = '#FFF'; gCtx.beginPath(); gCtx.arc(towerX + 24, gy - 112, 11, 0, Math.PI * 2); gCtx.fill(); gCtx.stroke();
+        gCtx.fillStyle = '#2B3A42'; gCtx.font = 'bold 8px sans-serif'; gCtx.textAlign = 'center'; gCtx.fillText('8:00', towerX + 24, gy - 109);
+
+        // 地面
+        gCtx.fillStyle = '#E8E2D5'; gCtx.fillRect(0, gy, w, h - gy);
+        gCtx.strokeStyle = '#2B3A42'; gCtx.lineWidth = 3;
+        gCtx.beginPath(); gCtx.moveTo(0, gy); gCtx.lineTo(w, gy); gCtx.stroke();
+
+        gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
+        for (const o of gState.obstacles) {
+          if (o.kind === 'aerial' && o.type === 'banner') {
+            gCtx.fillStyle = '#E05263'; gCtx.beginPath(); gCtx.roundRect(o.x, o.y, o.w, o.h, 8); gCtx.fill();
+            gCtx.fillStyle = '#fff'; gCtx.font = 'bold 11px sans-serif'; gCtx.fillText('點名截止!', o.x + o.w / 2, o.y + o.h / 2 + 1);
+          } else {
+            gCtx.font = '26px sans-serif'; gCtx.fillText(o.emoji, o.x + o.w / 2, o.y + o.h / 2 + 2);
+          }
+        }
+
+        gCtx.save();
+        const bounce = r.y >= gy && !r.sliding ? Math.abs(Math.sin(r.runFrame)) * 5 : 0;
+        gCtx.translate(r.x, r.y - bounce);
+        if (r.sliding) {
+          gCtx.fillStyle = '#1F8A8A'; gCtx.beginPath(); gCtx.roundRect(-24, -22, 48, 22, 10); gCtx.fill();
+          gCtx.font = '18px sans-serif'; gCtx.fillText('🧢', -4, -12);
+        } else {
+          gCtx.fillStyle = '#1F8A8A'; gCtx.beginPath(); gCtx.roundRect(-14, -34, 24, 24, 8); gCtx.fill();
+          gCtx.fillStyle = '#FFE5D0'; gCtx.beginPath(); gCtx.arc(2, -42, 13, 0, Math.PI * 2); gCtx.fill();
+          gCtx.font = '22px sans-serif'; gCtx.fillText('🏃', 0, -24);
+        }
+        gCtx.restore();
+
+        for (const p of gState.popups) {
+          gCtx.globalAlpha = Math.max(0, p.life);
+          gCtx.font = '900 14px sans-serif'; gCtx.fillStyle = p.color;
+          gCtx.fillText(p.text, p.x, p.y); gCtx.globalAlpha = 1;
+        }
+      }
+
+      const whackHoles = [
+        {x:0.22,y:0.38},{x:0.50,y:0.38},{x:0.78,y:0.38},
+        {x:0.22,y:0.70},{x:0.50,y:0.70},{x:0.78,y:0.70}
+      ];
+      let whackTargets = [];
+      let whackSpawn = 0;
+
+      function drawWhackBoard() {
+        const w=gState.w,h=gState.h;
+        gCtx.clearRect(0,0,w,h);
+        gCtx.fillStyle='#FDF8F0'; gCtx.fillRect(0,0,w,h);
+        gCtx.textAlign='center'; gCtx.textBaseline='middle';
+        gCtx.fillStyle='#1F8A8A'; gCtx.font='900 19px sans-serif';
+        gCtx.fillText('期末考前大作戰！',w/2,30);
+        whackHoles.forEach((hole,i)=>{
+          const x=hole.x*w,y=hole.y*h;
+          gCtx.fillStyle='#D8C4A5'; gCtx.beginPath(); gCtx.ellipse(x,y+12,Math.min(43,w*.115),Math.min(24,h*.055),0,0,Math.PI*2); gCtx.fill();
+          gCtx.fillStyle='#76533B'; gCtx.beginPath(); gCtx.ellipse(x,y+7,Math.min(35,w*.095),Math.min(17,h*.04),0,0,Math.PI*2); gCtx.fill();
+          const t=whackTargets.find(v=>v.hole===i);
+          if(t){
+            gCtx.font='36px sans-serif'; gCtx.fillText(t.emoji,x,y-8);
+            if(t.good){gCtx.font='bold 10px sans-serif';gCtx.fillStyle='#166A6A';gCtx.fillText('+分數',x,y-42);}
+          }
+        });
+        gCtx.fillStyle='#64748B';gCtx.font='bold 12px sans-serif';
+        gCtx.fillText('點擊地鼠得分，避開錯誤目標！',w/2,h-22);
+      }
+
+      function updateAndDrawWhack(dt){
+        if(!gState.paused){
+          gState.timeLeft-=dt;
+          if(gState.timeLeft<=10)$('game-overlay').classList.add('rush-alert');
+          if(gState.timeLeft<=0){finishGame();return;}
+          whackSpawn-=dt;
+          if(whackSpawn<=0 && whackTargets.length<3){
+            const free=whackHoles.map((_,i)=>i).filter(i=>!whackTargets.some(t=>t.hole===i));
+            if(free.length){
+              const hole=free[Math.floor(Math.random()*free.length)];
+              const good=Math.random()<0.72;
+              const goodItems=[['📚',20],['📝',15],['🍬',25],['🎓',30]];
+              const badItems=[['💤',-15],['📱',-20],['💥',-25]];
+              const item=(good?goodItems:badItems)[Math.floor(Math.random()*(good?goodItems:badItems).length)];
+              whackTargets.push({hole,emoji:item[0],pts:item[1],good,life:1.35+Math.random()*.45});
+            }
+            whackSpawn=.48+Math.random()*.35;
+          }
+          for(let i=whackTargets.length-1;i>=0;i--){whackTargets[i].life-=dt;if(whackTargets[i].life<=0)whackTargets.splice(i,1);}
+          updateGameHUD();
+        }
+        drawWhackBoard();
+      }
+
+      function whackAt(clientX,clientY){
+        if(!gState.active||gState.paused||gState.mode!=='whack')return;
+        const rect=gCanvas.getBoundingClientRect();
+        const x=(clientX-rect.left)/rect.width*gState.w;
+        const y=(clientY-rect.top)/rect.height*gState.h;
+        let nearest=-1,dist=Infinity;
+        whackHoles.forEach((hole,i)=>{const dx=x-hole.x*gState.w,dy=y-hole.y*gState.h;const d=dx*dx+dy*dy;if(d<dist){dist=d;nearest=i;}});
+        if(dist>Math.pow(Math.min(54,gState.w*.14),2))return;
+        const idx=whackTargets.findIndex(t=>t.hole===nearest);
+        if(idx<0){gState.score=Math.max(0,gState.score-3);sfx.bad();}
+        else{
+          const t=whackTargets.splice(idx,1)[0];
+          gState.score=Math.max(0,gState.score+t.pts);
+          if(t.good){sfx.good();gState.popups.push({x:whackHoles[nearest].x*gState.w,y:whackHoles[nearest].y*gState.h-35,text:`+${t.pts}`,color:'#1F8A8A',life:.7});}
+          else{sfx.bad();gState.popups.push({x:whackHoles[nearest].x*gState.w,y:whackHoles[nearest].y*gState.h-35,text:`${t.pts}`,color:'#E05263',life:.7});}
+        }
+        updateGameHUD();
+      }
+
+      function updateGameHUD() {
+        $('game-score-hud').textContent = Math.floor(gState.score);
+        const hearts = '💚'.repeat(Math.max(0, gState.hp));
+        $('game-sub-hud').textContent = gState.mode === 'morning'
+          ? `距離 ${Math.floor(gState.distance)}m · ${hearts}`
+          : `剩餘 ${Math.max(0, Math.ceil(gState.timeLeft))}s`;
+      }
+
+      function gameLoop(ts) {
+        if (!gState.active) {
+          gameRafId = null;
+          return;
+        }
+        const rawDt = Number.isFinite(ts) && Number.isFinite(gState.lastTs) ? (ts - gState.lastTs) / 1000 : 0.016;
+        const dt = Math.min(0.05, Math.max(0, rawDt));
+        gState.lastTs = Number.isFinite(ts) ? ts : performance.now();
+        if (gState.mode === 'morning') updateAndDrawParkour(dt);
+        else updateAndDrawWhack(dt);
+        if (gState.active) gameRafId = requestAnimationFrame(gameLoop);
+      }
+
+      function finishGame() {
+        gState.active = false;
+        stopGameLoop();
+        $('game-overlay').classList.add('hidden');
+        $('game-overlay').classList.remove('rush-alert');
+        const finalScore = Math.max(0, Math.floor(gState.score));
+        if (gState.mode === 'morning') appState.bestMorning = Math.max(appState.bestMorning, finalScore);
+        else appState.bestExam = Math.max(appState.bestExam, finalScore);
+        syncUserToRoom();
+        saveState();
+        renderAll();
+        showToast(`本局結算 ${finalScore} 分！`);
+      }
+
+      // 事件綁定
+      $('auth-submit-btn').addEventListener('click', () => loginUser($('auth-nickname').value, $('auth-email').value));
+      $('auth-demo-btn').addEventListener('click', () => loginUser('歐趴小尖兵', 'guest@campus.local'));
+      $('logout-btn').addEventListener('click', () => {
+        pauseTimer();
+        $('auth-modal').classList.remove('hidden');
+        $('logout-btn').classList.add('hidden');
+      });
+
+      $('mute-btn').addEventListener('click', () => {
+        muted = !muted;
+        $('mute-btn').textContent = muted ? '🔇 靜音' : '🔊 音效';
+      });
+
+      $('mode-pomo').addEventListener('click', () => { timerMode = 'pomo'; secRemaining = 25 * 60; updateTimerUI(); });
+      $('mode-free').addEventListener('click', () => { timerMode = 'free'; secElapsed = 0; updateTimerUI(); });
+      $('timer-start-btn').addEventListener('click', startTimer);
+      $('timer-pause-btn').addEventListener('click', pauseTimer);
+      $('timer-save-btn').addEventListener('click', () => {
+        const mins = Math.max(1, Math.round(secElapsed / 60) || (timerMode === 'pomo' ? 25 : 5));
+        pauseTimer();
+        addStudyLog(mins);
+        secElapsed = 0; secRemaining = 25 * 60;
+        updateTimerUI();
+        showToast(`已記錄 ${mins} 分鐘讀書時長`);
+      });
+
+      $('add-subject-btn').addEventListener('click', () => {
+        const name = prompt('輸入新科目名稱');
+        if (name && name.trim()) {
+          appState.subjects.push(name.trim());
+          saveState(); renderStudy();
+        }
+      });
+
+      // 每日目標區塊若未顯示，不能讓缺少的按鈕中斷後續遊戲事件綁定。
+      const goalSaveBtn = $('goal-save-btn');
+      if (goalSaveBtn) {
+        goalSaveBtn.addEventListener('click', () => {
+          appState.dailyGoalMin = Math.max(15, Number($('goal-input').value) || 120);
+          saveState(); renderStudy(); showToast('已更新每日目標');
+        });
+      }
+
+      $('play-whack-btn').addEventListener('click', () => startGame('whack'));
+      $('play-morning-btn').addEventListener('click', () => startGame('morning'));
+      $('game-pause-btn').addEventListener('click', () => {
+        gState.paused = !gState.paused;
+        $('game-pause-btn').textContent = gState.paused ? '繼續' : '暫停';
+      });
+
+      $('game-exit-btn').addEventListener('click', () => {
+        pendingExit = true;
+        gState.paused = true;
+        $('confirm-modal').classList.remove('hidden');
+      });
+      $('confirm-cancel-btn').addEventListener('click', () => {
+        pendingExit = false;
+        gState.paused = false;
+        $('confirm-modal').classList.add('hidden');
+      });
+      $('confirm-ok-btn').addEventListener('click', () => {
+        $('confirm-modal').classList.add('hidden');
+        if (pendingExit) { pendingExit = false; finishGame(); }
+      });
+
+      $('parkour-jump-btn').addEventListener('click', runnerJump);
+      $('parkour-slide-btn').addEventListener('click', runnerSlide);
+
+      gCanvas.addEventListener('touchstart', (e) => {
+        if (!gState.active) return;
+        const t = e.touches[0];
+        if (gState.mode === 'whack') { whackAt(t.clientX,t.clientY); return; }
+        if (gState.mode === 'morning') { gState.touchStartY = t.clientY; runnerJump(); return; }
+        const x = t.clientX - gCanvas.getBoundingClientRect().left;
+        gState.pointerDir = x < gState.w / 2 ? -1 : 1;
+      }, { passive: true });
+      gCanvas.addEventListener('touchmove', (e) => {
+        if (!gState.active) return;
+        const t = e.touches[0];
+        if (gState.mode === 'morning') {
+          if (gState.touchStartY !== null && t.clientY - gState.touchStartY > 36) { runnerSlide(); gState.touchStartY = null; }
+          return;
+        }
+        if (e.cancelable) e.preventDefault();
+        gState.dragX = t.clientX - gCanvas.getBoundingClientRect().left;
+        gState.pointerDir = 0;
+      }, { passive: false });
+      gCanvas.addEventListener('touchend', () => { gState.pointerDir = 0; gState.dragX = null; gState.touchStartY = null; });
+      gCanvas.addEventListener('mousedown', (e) => {
+        if (!gState.active) return;
+        if (gState.mode === 'whack') { whackAt(e.clientX,e.clientY); return; }
+        if (gState.mode !== 'morning') return;
+        if (e.button === 2) runnerSlide();
+        else runnerJump();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (gState.active && !gState.paused && gState.mode === 'morning') {
+          if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); runnerJump(); return; }
+          if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); runnerSlide(); return; }
+        }
+        if (e.key === 'ArrowLeft') gState.keys.l = true;
+        if (e.key === 'ArrowRight') gState.keys.r = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft') gState.keys.l = false;
+        if (e.key === 'ArrowRight') gState.keys.r = false;
+      });
+
+      $('create-room-btn').addEventListener('click', () => {
+        const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+        appState.rooms[code] = { members: [] };
+        appState.roomCode = code;
+        syncUserToRoom();
+        saveState(); renderRooms(); showToast(`已建立房間 ${code}`);
+      });
+
+      $('join-room-btn').addEventListener('click', () => {
+        const code = ($('join-code-input').value || '').trim().toUpperCase();
+        if (!code) return;
+        if (!appState.rooms[code]) appState.rooms[code] = { members: [] };
+        appState.roomCode = code;
+        syncUserToRoom();
+        saveState(); renderRooms(); showToast(`已加入房間 ${code}`);
+      });
+
+      function copyText(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        showToast(msg);
+      }
+      $('copy-code-btn').addEventListener('click', () => copyText(appState.roomCode || '', '已複製邀請碼'));
+      $('copy-link-btn').addEventListener('click', () => copyText(`${location.href.split('#')[0]}#room=${appState.roomCode || ''}`, '已複製邀請連結'));
+
+      // 初始化
+      const hashRoom = (location.hash.match(/room=([A-Z0-9]+)/i) || [])[1];
+      if (hashRoom) {
+        const code = hashRoom.toUpperCase();
+        if (!appState.rooms[code]) appState.rooms[code] = { members: [] };
+        appState.roomCode = code;
+      }
+      if (appState.user) {
+        $('auth-modal').classList.add('hidden');
+        $('logout-btn').classList.remove('hidden');
+        syncUserToRoom();
+        renderAll();
+      }
+    })();
+  </script>
+</body>
+</html>
