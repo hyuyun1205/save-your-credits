@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="搶救學分大作戰" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>搶救學分大作戰｜讀書計時 × 早八跑酷 × 揪團排行</title>
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="LOGO.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="LOGO.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <style>
     :root {
@@ -526,7 +526,7 @@
     <!-- 頂部工具列 -->
     <header class="app-header">
       <div class="brand-row">
-        <img class="brand-logo" src="icon-192.png" alt="搶救學分大作戰 Logo" />
+        <img class="brand-logo" src="LOGO.png" alt="搶救學分大作戰 Logo" />
         <div style="min-width:0;">
           <div class="brand-title">搶救學分大作戰</div>
           <div id="user-summary" class="brand-sub">尚未登入</div>
@@ -658,7 +658,7 @@
     <!-- 登入遮罩 -->
     <section id="auth-modal" class="overlay-layer dot-paper" style="z-index:50;padding:18px;">
       <div class="journal-card auth-card">
-        <img class="auth-logo" src="icon-192.png" alt="搶救學分大作戰 Logo" />
+        <img class="auth-logo" src="LOGO.png" alt="搶救學分大作戰 Logo" />
         <h1 style="font-size:22px;font-weight:900;text-align:center;">搶救學分大作戰</h1>
         <p style="font-size:12px;color:var(--ink-muted);font-weight:700;text-align:center;margin-top:4px;margin-bottom:14px;">
           登入後自動記錄連續登入天數、讀書時長與遊戲戰績
@@ -720,8 +720,6 @@
 
       // 動態注入 Apple / Android 主畫面 PWA Manifest
       (() => {
-        const logoSvg = "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23FDF8F0'/%3E%3Cpath d='M60 10 L104 26 V59 C104 85 84 102 60 111 C36 102 16 85 16 59 V26 Z' fill='%23fef3dc' stroke='%232e6f68' stroke-width='5'/%3E%3Cpath d='M60 17 L97 31 V58 C97 80 79 95 60 103 C41 95 23 80 23 58 V31 Z' fill='%234ea398'/%3E%3Ccircle cx='60' cy='62' r='21' fill='%23ffe5d0' stroke='%23334155' stroke-width='3'/%3E%3Cpath d='M36 46 L60 34 L84 46 L60 56 Z' fill='%23334155'/%3E%3Ccircle cx='52' cy='62' r='3' fill='%23334155'/%3E%3Ccircle cx='68' cy='62' r='3' fill='%23334155'/%3E%3Cpath d='M54 71 Q60 76 66 71' fill='none' stroke='%23e76f51' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='86' cy='46' r='8' fill='%23f0a830' stroke='%23334155' stroke-width='2.5'/%3E%3C/svg%3E";
-        const iconUri = `data:image/svg+xml,${logoSvg}`;
         const manifest = {
           name: '搶救學分大作戰',
           short_name: '搶救學分',
@@ -729,16 +727,14 @@
           background_color: '#FDF8F0',
           theme_color: '#1F8A8A',
           icons: [
-            { src: iconUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            { src: 'LOGO.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: 'LOGO.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const manifestUrl = URL.createObjectURL(blob);
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = manifestUrl;
-        document.head.appendChild(link);
+        const manifestLink = document.querySelector('link[rel="manifest"]');
+        if (manifestLink) manifestLink.href = manifestUrl;
       })();
 
       const defaultState = {
